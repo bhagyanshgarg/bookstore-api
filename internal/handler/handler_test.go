@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/bhagyanshgarg/bookstore-api/internal/config"
 	"github.com/bhagyanshgarg/bookstore-api/internal/database"
 	"github.com/bhagyanshgarg/bookstore-api/internal/repository"
 	"github.com/bhagyanshgarg/bookstore-api/internal/service"
@@ -20,7 +20,7 @@ import (
 // These tests need PostgreSQL: set TEST_DATABASE_URL, or they are skipped.
 func newRouter(t *testing.T) *gin.Engine {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
+	dsn := config.TestDatabaseURL()
 	if dsn == "" {
 		t.Skip("TEST_DATABASE_URL not set")
 	}

@@ -10,9 +10,6 @@ import (
 	"github.com/bhagyanshgarg/bookstore-api/internal/model"
 )
 
-// DefaultDSN matches the docker run command in the README.
-const DefaultDSN = "host=localhost user=bookstore password=bookstore dbname=bookstore port=5433 sslmode=disable"
-
 // Connect opens the database; TranslateError turns driver errors into gorm's
 // sentinel errors such as gorm.ErrForeignKeyViolated.
 func Connect(dsn string) (*gorm.DB, error) {
