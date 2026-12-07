@@ -11,16 +11,26 @@ docker run -d --name bookstore-pg \
   -p 5433:5432 postgres:16-alpine
 
 git clone https://github.com/bhagyanshgarg/bookstore-api.git && cd bookstore-api
+cp .env.example .env   # then edit the values
 go vet ./...
-go run ./cmd/api   # migrates the tables, listens on :8080
+go run ./cmd/api       # migrates the tables, listens on PORT
 ```
 
-The connection string comes from `DATABASE_URL` (default: the container above).
-Tests that need the database run when `TEST_DATABASE_URL` is set; otherwise they are skipped:
+## Configuration
+
+Settings come from environment variables; in development they are read from `.env` (git-ignored).
+Real environment variables win over `.env`. The app refuses to start if a required one is missing or weak.
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `PORT` | no | `8080` | 1-65535 |
+| `DATABASE_URL` | yes | | PostgreSQL DSN |
+| `JWT_SECRET` | yes | | at least 32 characters |
+| `LOG_LEVEL` | no | `info` | debug, info, warn or error |
+| `TEST_DATABASE_URL` | no | | database tests may wipe; DB tests are skipped without it |
 
 ```bash
-TEST_DATABASE_URL="host=localhost user=bookstore password=bookstore dbname=bookstore port=5433 sslmode=disable" \
-  go test -race ./...   # this empties the books and authors tables
+go test -race ./...   # DB tests empty the books and authors tables of TEST_DATABASE_URL
 ```
 
 ## Routes
