@@ -1,4 +1,4 @@
-package main
+package handler
 
 import (
 	"net/http"
@@ -8,7 +8,17 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/bhagyanshgarg/bookstore-api/internal/repository"
+	"github.com/bhagyanshgarg/bookstore-api/internal/service"
 )
+
+// newRouter wires the layers the same way cmd/api/main.go does.
+func newRouter() *gin.Engine {
+	r := gin.New()
+	NewBookHandler(service.NewBookService(repository.NewMemoryBookRepository())).RegisterRoutes(r)
+	return r
+}
 
 func serve(r http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -20,7 +30,7 @@ func serve(r http.Handler, method, path, body string) *httptest.ResponseRecorder
 
 func TestCRUDStatusCodes(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	r := newRouter(NewStore())
+	r := newRouter()
 	steps := []struct {
 		method, path, body string
 		code               int
@@ -44,7 +54,7 @@ func TestCRUDStatusCodes(t *testing.T) {
 
 func TestTimerHeaderOnlyInsideGroup(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	r := newRouter(NewStore())
+	r := newRouter()
 	if serve(r, "GET", "/api/v1/books", "").Header().Get("X-Response-Time") == "" {
 		t.Error("book response missing X-Response-Time")
 	}
@@ -55,7 +65,7 @@ func TestTimerHeaderOnlyInsideGroup(t *testing.T) {
 
 func TestConcurrentAccess(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	r := newRouter(NewStore())
+	r := newRouter()
 	var wg sync.WaitGroup
 	for i := 0; i < 50; i++ {
 		wg.Add(2)

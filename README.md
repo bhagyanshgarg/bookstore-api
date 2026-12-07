@@ -8,7 +8,7 @@ A books REST API on Gin with an in-memory store (protected by `sync.RWMutex`).
 git clone https://github.com/bhagyanshgarg/bookstore-api.git && cd bookstore-api
 go vet ./...
 go test -race ./...
-go run -race .   # listens on :8080
+go run -race ./cmd/api   # listens on :8080
 ```
 
 ## Routes
